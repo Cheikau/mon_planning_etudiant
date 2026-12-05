@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ajout_devoir_page.dart';
 
 class AccueilPage extends StatelessWidget {
   const AccueilPage({super.key});
@@ -12,13 +13,34 @@ class AccueilPage extends StatelessWidget {
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
-      body: const Center(
-        child: Text(
-          "Bienvenue dans Mon Planning Étudiant",
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 22),
-        ),
+     body: Center(
+  child: Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      const Text(
+        "Bienvenue dans Mon Planning Étudiant",
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 22),
       ),
+      const SizedBox(height: 30),
+      ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.blue,
+          foregroundColor: Colors.white,
+        ),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AjoutDevoirPage(),
+            ),
+          );
+        },
+        child: const Text("Ajouter un devoir"),
+      ),
+    ],
+  ),
+),
     );
   }
 }

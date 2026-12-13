@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../modeles/devoir.dart';
 import '../services/devoir_service.dart';
+import 'modifier_devoir_page.dart';
 
 class DetailsDevoirPage extends StatefulWidget {
   final Devoir devoir;
@@ -136,6 +137,30 @@ class _DetailsDevoirPageState extends State<DetailsDevoirPage> {
             ),
 
             const SizedBox(height: 30),
+            Center(
+  child: ElevatedButton(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: Colors.blue,
+      foregroundColor: Colors.white,
+    ),
+    onPressed: () async {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              ModifierDevoirPage(devoir: devoir),
+        ),
+      );
+
+      if (mounted) {
+        setState(() {});
+      }
+    },
+    child: const Text("Modifier le devoir"),
+  ),
+),
+
+const SizedBox(height: 15),
 
             Center(
               child: ElevatedButton(

@@ -13,184 +13,202 @@ class DetailsDevoirPage extends StatefulWidget {
 }
 
 class _DetailsDevoirPageState extends State<DetailsDevoirPage> {
+  static const encre = Color(0xFF142943);
+  static const bleu = Color(0xFF18567A);
+  static const fond = Color(0xFFF3F6F8);
 
-  // Changer le statut du devoir
+  String formaterDate(DateTime date) {
+    final jour = date.day.toString().padLeft(2, '0');
+    final mois = date.month.toString().padLeft(2, '0');
+    return '$jour/$mois/${date.year}';
+  }
+
+  Future<void> modifierDevoir() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ModifierDevoirPage(devoir: widget.devoir),
+      ),
+    );
+
+    if (mounted) setState(() {});
+  }
+
   void changerStatut() {
     setState(() {
       widget.devoir.termine = !widget.devoir.termine;
     });
   }
 
-  // Demander une confirmation avant la suppression
   Future<void> supprimerDevoir() async {
-    bool? confirmer = await showDialog<bool>(
+    final confirmer = await showDialog<bool>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text("Supprimer le devoir"),
-          content: const Text(
-            "Voulez-vous vraiment supprimer ce devoir ?",
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Supprimer le devoir ?'),
+        content: Text('« ${widget.devoir.titre} » sera retiré du planning.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context, false);
-              },
-              child: const Text("Annuler"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context, true);
-              },
-              child: const Text(
-                "Supprimer",
-                style: TextStyle(color: Colors.red),
-              ),
-            ),
-          ],
-        );
-      },
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red.shade800),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
     );
 
     if (!mounted || confirmer != true) return;
 
     DevoirService.devoirs.remove(widget.devoir);
-    Navigator.pop(context);
+    Navigator.of(context).pop();
+  }
+
+  Widget information(IconData icone, String libelle, String valeur) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      leading: Icon(icone, color: bleu),
+      title: Text(
+        libelle,
+        style: const TextStyle(color: encre, fontWeight: FontWeight.bold),
+      ),
+      subtitle: Text(valeur, style: const TextStyle(fontSize: 16)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final devoir = widget.devoir;
+    final termine = devoir.termine;
 
     return Scaffold(
-      backgroundColor: Colors.white,
-
+      backgroundColor: fond,
       appBar: AppBar(
-        title: const Text("Détails du devoir"),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
+        title: const Text('Détails du devoir'),
+        backgroundColor: Colors.white,
+        foregroundColor: encre,
       ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-
-            Text(
-              devoir.titre,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            Text(
-              "Cours : ${devoir.cours}",
-              style: const TextStyle(fontSize: 18),
-            ),
-
-            const SizedBox(height: 20),
-
-            const Text(
-              "Description :",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            Text(
-              devoir.description.isEmpty
-                  ? "Aucune description"
-                  : devoir.description,
-              style: const TextStyle(fontSize: 16),
-            ),
-
-            const SizedBox(height: 20),
-
-            Text(
-              "Date limite : ${devoir.dateLimite.day}/"
-              "${devoir.dateLimite.month}/"
-              "${devoir.dateLimite.year}",
-              style: const TextStyle(fontSize: 18),
-            ),
-
-            const SizedBox(height: 20),
-
-            Text(
-              devoir.termine
-                  ? "Statut : Terminé"
-                  : "Statut : À faire",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: devoir.termine
-                    ? Colors.green
-                    : Colors.orange,
-              ),
-            ),
-
-            const SizedBox(height: 30),
-            Center(
-  child: ElevatedButton(
-    style: ElevatedButton.styleFrom(
-      backgroundColor: Colors.blue,
-      foregroundColor: Colors.white,
-    ),
-    onPressed: () async {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              ModifierDevoirPage(devoir: devoir),
-        ),
-      );
-
-      if (mounted) {
-        setState(() {});
-      }
-    },
-    child: const Text("Modifier le devoir"),
-  ),
-),
-
-const SizedBox(height: 15),
-
-            Center(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [encre, bleu]),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'MON PLANNING',
+                        style: TextStyle(
+                          color: Color(0xFFA8E5E2),
+                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        devoir.titre,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Chip(
+                        avatar: Icon(
+                          termine ? Icons.check_circle_outline : Icons.schedule,
+                          size: 18,
+                          color: termine
+                              ? const Color(0xFF216443)
+                              : const Color(0xFF825100),
+                        ),
+                        label: Text(termine ? 'Terminé' : 'À faire'),
+                        labelStyle: const TextStyle(color: encre),
+                        backgroundColor: termine
+                            ? const Color(0xFFE1F3E9)
+                            : const Color(0xFFFFF0CF),
+                        side: BorderSide.none,
+                      ),
+                    ],
+                  ),
                 ),
-                onPressed: changerStatut,
-                child: Text(
-                  devoir.termine
-                      ? "Marquer comme non terminé"
-                      : "Marquer comme terminé",
+                const SizedBox(height: 16),
+                Card(
+                  margin: EdgeInsets.zero,
+                  color: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    children: [
+                      information(
+                        Icons.menu_book_outlined,
+                        'Cours',
+                        devoir.cours,
+                      ),
+                      const Divider(height: 1, indent: 20, endIndent: 20),
+                      information(
+                        Icons.event_outlined,
+                        'Date limite',
+                        formaterDate(devoir.dateLimite),
+                      ),
+                      const Divider(height: 1, indent: 20, endIndent: 20),
+                      information(
+                        Icons.notes_outlined,
+                        'Description',
+                        devoir.description.trim().isEmpty
+                            ? 'Aucune description.'
+                            : devoir.description,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            Center(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  foregroundColor: Colors.white,
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: changerStatut,
+                  icon: Icon(termine ? Icons.undo : Icons.check),
+                  label: Text(
+                    termine ? 'Remettre à faire' : 'Marquer comme terminé',
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: bleu,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 48),
+                  ),
                 ),
-                onPressed: supprimerDevoir,
-                child: const Text("Supprimer le devoir"),
-              ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: modifierDevoir,
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Modifier le devoir'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: bleu,
+                    minimumSize: const Size(0, 48),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: supprimerDevoir,
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Supprimer le devoir'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.red.shade800,
+                  ),
+                ),
+              ],
             ),
-
-          ],
+          ),
         ),
       ),
     );

@@ -1,8 +1,18 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'pages/accueil_page.dart';
+import 'services/devoir_service.dart';
 
-void main() {
+// Démarrer l'application
+Future<void> main() async {
+  // Initialiser Flutter avant la lecture des données
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Charger les devoirs enregistrés
+  await DevoirService.chargerDevoirs();
+
+  // Lancer l'application
   runApp(const MainApp());
 }
 
@@ -13,6 +23,7 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
+
       title: 'Mon Planning Étudiant',
 
       locale: Locale('fr', 'CA'),
@@ -21,8 +32,11 @@ class MainApp extends StatelessWidget {
         Locale('fr', 'CA'),
       ],
 
-      localizationsDelegates:
-          GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
 
       home: AccueilPage(),
     );

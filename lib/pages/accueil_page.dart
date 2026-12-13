@@ -4,6 +4,8 @@ import 'ajout_devoir_page.dart';
 import 'liste_devoirs_page.dart';
 import 'devoirs_termines_page.dart';
 import 'gestion_cours_page.dart';
+import '../services/auth_service.dart';
+import 'connexion_page.dart';
 
 const _encre = Color(0xff142943);
 const _bleu = Color(0xff18567a);
@@ -91,6 +93,27 @@ class _AccueilPageState extends State<AccueilPage> {
               choix ? 'Administrateur' : 'Étudiant',
               choix ? 'Consulter les totaux et la progression par cours.' : 'Organiser mes devoirs et mes échéances.',
               () => setState(() { admin = choix; onglet = 0; })),
+
+lien(
+  Icons.logout,
+  'Se déconnecter',
+  'Quitter mon espace étudiant',
+  () async {
+    await AuthService.deconnecter();
+
+   if (!context.mounted) return;
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const ConnexionPage(),
+      ),
+      (route) => false,
+    );
+  },
+),
+
+
+
       ]);
     } else if (onglet == 1) {
       widgets.addAll([

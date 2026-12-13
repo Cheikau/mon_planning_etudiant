@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'pages/accueil_page.dart';
+import 'pages/connexion_page.dart';
 import 'services/devoir_service.dart';
 
 // Démarrer l'application
@@ -38,7 +38,7 @@ class MainApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
 
-      home: AccueilPage(),
+     home: ConnexionPage(),
     );
   }
 }

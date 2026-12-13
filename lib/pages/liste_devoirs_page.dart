@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import '../services/devoir_service.dart';
+import 'details_devoir_page.dart';
 
-class ListeDevoirsPage extends StatelessWidget {
+class ListeDevoirsPage extends StatefulWidget {
   const ListeDevoirsPage({super.key});
 
+  @override
+  State<ListeDevoirsPage> createState() => _ListeDevoirsPageState();
+}
+
+class _ListeDevoirsPageState extends State<ListeDevoirsPage> {
   @override
   Widget build(BuildContext context) {
     final devoirs = DevoirService.devoirs;
@@ -37,9 +43,13 @@ class ListeDevoirsPage extends StatelessWidget {
                         margin: const EdgeInsets.all(10),
 
                         child: ListTile(
-                          leading: const Icon(
-                            Icons.book,
-                            color: Colors.blue,
+                          leading: Icon(
+                            devoir.termine
+                                ? Icons.check_circle
+                                : Icons.book,
+                            color: devoir.termine
+                                ? Colors.green
+                                : Colors.blue,
                           ),
 
                           title: Text(devoir.titre),
@@ -49,8 +59,32 @@ class ListeDevoirsPage extends StatelessWidget {
                             "Date limite : "
                             "${devoir.dateLimite.day}/"
                             "${devoir.dateLimite.month}/"
-                            "${devoir.dateLimite.year}",
+                            "${devoir.dateLimite.year}\n"
+                            "Statut : ${devoir.termine ? 'Terminé' : 'À faire'}",
                           ),
+
+                          trailing: const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 18,
+                          ),
+
+                          // Ouvrir les détails du devoir
+                          onTap: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    DetailsDevoirPage(
+                                  devoir: devoir,
+                                ),
+                              ),
+                            );
+
+                            // Actualiser la liste au retour
+                            if (mounted) {
+                              setState(() {});
+                            }
+                          },
                         ),
                       );
                     },
@@ -62,11 +96,9 @@ class ListeDevoirsPage extends StatelessWidget {
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
-
             onPressed: () {
               Navigator.pop(context);
             },
-
             child: const Text("Retour à l'accueil"),
           ),
 
